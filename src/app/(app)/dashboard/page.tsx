@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import StatCard from "@/components/dashboard/StatCard";
@@ -84,12 +85,12 @@ export default function DashboardPage() {
           title="Your SDLC assistant is ready"
           description="Create a project, upload requirements, and run AI analysis to populate your first report."
           action={
-            <a
+            <Link
               href="/projects"
               className="rounded-full bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-400"
             >
               Start a project
-            </a>
+            </Link>
           }
         />
       </div>

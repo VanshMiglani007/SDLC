@@ -34,8 +34,8 @@ export default function ProjectDetailPage() {
     }\nRequirements:\n${requirements}`;
   }, [project, requirements]);
 
-  const loadProject = async () => {
-    setLoading(true);
+  const loadProjectData = async () => {
+    if (!projectId) return;
     const [projectResult, fileResult, outputResult] = await Promise.all([
       supabase.from("projects").select("*").eq("id", projectId).single(),
       supabase
@@ -60,9 +60,7 @@ export default function ProjectDetailPage() {
   };
 
   useEffect(() => {
-    if (projectId) {
-      loadProject();
-    }
+    loadProjectData();
   }, [projectId]);
 
   const handleRun = async (type: (typeof aiActions)[number]["key"]) => {
@@ -84,7 +82,7 @@ export default function ProjectDetailPage() {
         project_id: projectId,
         message: `AI ${type} run completed`,
       });
-      await loadProject();
+      await loadProjectData();
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "AI request failed";
@@ -146,7 +144,7 @@ export default function ProjectDetailPage() {
           {message && <p className="mt-3 text-xs text-orange-300">{message}</p>}
         </div>
 
-        <UploadPanel projectId={projectId} onUploaded={loadProject} />
+        <UploadPanel projectId={projectId} onUploaded={loadProjectData} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

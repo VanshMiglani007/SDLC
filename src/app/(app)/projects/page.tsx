@@ -18,28 +18,30 @@ export default function ProjectsPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const loadProjects = async () => {
-    if (!session?.user.id) {
+  const fetchProjects = async () => {
+    const userId = session?.user.id;
+    if (!userId) {
+      setProjects([]);
+      setLoading(false);
       return;
     }
 
-    setLoading(true);
     const { data, error } = await supabase
       .from("projects")
       .select("*")
-      .eq("user_id", session.user.id)
+      .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
     if (error) {
       setMessage(error.message);
+    } else {
+      setProjects((data ?? []) as Project[]);
     }
-
-    setProjects((data ?? []) as Project[]);
     setLoading(false);
   };
 
   useEffect(() => {
-    loadProjects();
+    fetchProjects();
   }, [session?.user.id]);
 
   const handleCreate = async (values: ProjectFormValues) => {
@@ -68,7 +70,7 @@ export default function ProjectsPage() {
       setMessage(error.message);
     } else {
       setMessage("Project created.");
-      await loadProjects();
+      await fetchProjects();
     }
 
     setSaving(false);

@@ -1,24 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function SettingsPage() {
-  const [notifications, setNotifications] = useState(true);
-  const [autoReports, setAutoReports] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-
-  useEffect(() => {
+  const [notifications, setNotifications] = useState(() => {
+    if (typeof window === "undefined") return true;
     const saved = window.localStorage.getItem("ai-sdlc-settings");
     if (saved) {
-      const data = JSON.parse(saved) as {
-        notifications: boolean;
-        autoReports: boolean;
-      };
-      setNotifications(data.notifications);
-      setAutoReports(data.autoReports);
+      try {
+        const data = JSON.parse(saved);
+        return Boolean(data.notifications);
+      } catch {
+        return true;
+      }
     }
-  }, []);
+    return true;
+  });
+
+  const [autoReports, setAutoReports] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const saved = window.localStorage.getItem("ai-sdlc-settings");
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        return Boolean(data.autoReports);
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  });
+
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
   const handleSave = async () => {
     setSaving(true);
